@@ -1354,7 +1354,32 @@
 
       const nowLabel = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
       await saveEntry({ name, values: selected, reason, createdAt: nowLabel });
+async function saveEntry(entry) {
+  const current = readLocalEntries();
+  const next = [entry, ...current];
+  writeLocalEntries(next);
+  renderEntries(next);
 
+  const apiUrl = SHARED_API_URL.trim();
+  if (!apiUrl) {
+    syncStatus.textContent = '내 기기 저장 모드 (공유 URL 미연결)';
+    return;
+  }
+
+  syncStatus.textContent = '공유 저장 중...';
+  try {
+    await fetch(apiUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(entry)
+    });
+    await new Promise((r) => setTimeout(r, 700));
+    await loadValues();
+  } catch {
+    syncStatus.textContent = '내 기기에는 저장됨 · 공유 전송 재시도 필요';
+  }
+}
       valueGrid.querySelectorAll('.value-chip.selected').forEach((btn) => btn.classList.remove('selected'));
       valueHint.textContent = '';
       valueForm.reset();
