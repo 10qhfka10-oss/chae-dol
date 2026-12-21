@@ -72,11 +72,6 @@
       background: var(--surface);
     }
 
-    .ctrl-btn.danger {
-      color: var(--wax);
-      border-color: rgba(110, 59, 59, 0.35);
-    }
-
     #envelopeOverlay {
       position: fixed;
       inset: 0;
@@ -774,12 +769,6 @@
       white-space: pre-line;
     }
 
-    .value-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
     .lightbox {
       position: fixed;
       inset: 0;
@@ -1039,15 +1028,6 @@
       <div class="value-hint" id="valueHint"></div>
       <input type="text" id="valueName" placeholder="이름" required />
       <textarea id="valueReason" rows="2" placeholder="선택한 이유를 간략하게 적어주세요" required></textarea>
-      <input
-        type="password"
-        id="valuePin"
-        inputmode="numeric"
-        pattern="[0-9]{4}"
-        maxlength="4"
-        placeholder="수정·삭제용 비밀번호 (숫자 4자리)"
-        required
-      />
       <button class="submit-btn" type="submit">마음 담기</button>
     </form>
 
@@ -1071,7 +1051,7 @@
   </div>
 
   <script>
-    const SHARED_API_URL = ''; // Apps Script 웹 앱 URL(/exec)을 여기에 붙여넣으세요.
+    const SHARED_API_URL = ''; // Apps Script 웹 앱 URL을 여기에 붙여넣으세요.
     const STORAGE_KEY = 'chaei_value_entries_v1';
 
     const bgmAudio = document.getElementById('bgmAudio');
@@ -1251,10 +1231,7 @@
 
         const tagsWrap = document.createElement('div');
         tagsWrap.className = 'value-tags';
-        const vals = Array.isArray(entry.values)
-          ? entry.values
-          : String(entry.values || '').split(',').map((s) => s.trim()).filter(Boolean);
-        vals.forEach((val) => {
+        (entry.values || []).forEach((val) => {
           const tag = document.createElement('span');
           tag.className = 'value-tag';
           tag.textContent = val;
@@ -1265,26 +1242,7 @@
         body.className = 'value-reason';
         body.textContent = entry.reason;
 
-        const actions = document.createElement('div');
-        actions.className = 'value-actions';
-        actions.style.display = 'flex';
-        actions.style.gap = '6px';
-        actions.style.marginTop = '10px';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'ctrl-btn';
-        editBtn.textContent = '수정';
-        editBtn.addEventListener('click', () => handleEditEntry(entry, vals));
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'ctrl-btn danger';
-        delBtn.textContent = '삭제';
-        delBtn.addEventListener('click', () => handleDeleteEntry(entry));
-
-        actions.append(editBtn, delBtn);
-        card.append(head, tagsWrap, body, actions);
+        card.append(head, tagsWrap, body);
         valueList.append(card);
       });
     }
@@ -1304,24 +1262,6 @@
       } catch {
         // ignore storage errors
       }
-    }
-
-    async function postWishPayload(payload) {
-      const apiUrl = SHARED_API_URL.trim();
-      if (!apiUrl) {
-        syncStatus.textContent = '내 기기 저장 모드 (공유 URL 미연결)';
-        return;
-      }
-
-      syncStatus.textContent = '공유 반영 중...';
-      await fetch(apiUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      await new Promise((r) => setTimeout(r, 800));
-      await loadValues();
     }
 
     async function loadValues() {
@@ -1356,66 +1296,21 @@
       writeLocalEntries(next);
       renderEntries(next);
 
-      if (SHARED_API_URL.trim()) {
+      const apiUrl = SHARED_API_URL.trim();
+      if (apiUrl) {
+        syncStatus.textContent = '공유 저장 중...';
         try {
-          await postWishPayload({ action: 'create', ...entry });
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(entry)
+          });
+          if (!res.ok) throw new Error('post failed');
+          await loadValues();
+          syncStatus.textContent = '공유 저장 완료';
         } catch {
           syncStatus.textContent = '내 기기에는 저장됨 · 공유 전송 재시도 필요';
         }
-      }
-    }
-
-    async function handleEditEntry(entry, vals) {
-      const pin = (prompt('작성 시 입력한 4자리 비밀번호(또는 관리자 비밀번호)를 입력하세요.') || '').trim();
-      if (!pin) return;
-
-      const nextName = (prompt('이름을 수정하세요.', entry.name || '') ?? entry.name || '').trim();
-      const nextReason = (prompt('선택한 이유를 수정하세요.', entry.reason || '') ?? entry.reason || '').trim();
-      if (!nextName || !nextReason) return;
-
-      if (!SHARED_API_URL.trim()) {
-        const updated = readLocalEntries().map((row) =>
-          String(row.id) === String(entry.id) ? { ...row, name: nextName, reason: nextReason } : row
-        );
-        writeLocalEntries(updated);
-        renderEntries(updated);
-        return;
-      }
-
-      try {
-        await postWishPayload({
-          action: 'update',
-          id: String(entry.id),
-          pin,
-          name: nextName,
-          values: vals,
-          reason: nextReason
-        });
-      } catch {
-        syncStatus.textContent = '수정 요청 실패 · 다시 시도해 주세요';
-      }
-    }
-
-    async function handleDeleteEntry(entry) {
-      const pin = (prompt('삭제할 글의 4자리 비밀번호(또는 관리자 비밀번호)를 입력하세요.') || '').trim();
-      if (!pin) return;
-      if (!confirm('이 가치잡이 글을 삭제할까요?')) return;
-
-      if (!SHARED_API_URL.trim()) {
-        const filtered = readLocalEntries().filter((row) => String(row.id) !== String(entry.id));
-        writeLocalEntries(filtered);
-        renderEntries(filtered);
-        return;
-      }
-
-      try {
-        await postWishPayload({
-          action: 'delete',
-          id: String(entry.id),
-          pin
-        });
-      } catch {
-        syncStatus.textContent = '삭제 요청 실패 · 다시 시도해 주세요';
       }
     }
 
@@ -1446,21 +1341,15 @@
         .map((btn) => btn.dataset.value);
       const name = document.getElementById('valueName').value.trim();
       const reason = document.getElementById('valueReason').value.trim();
-      const pin = document.getElementById('valuePin').value.trim();
 
       if (selected.length === 0) {
         valueHint.textContent = '마음을 하나 이상 선택해 주세요.';
         return;
       }
       if (!name || !reason) return;
-      if (!/^\d{4}$/.test(pin)) {
-        valueHint.textContent = '비밀번호는 숫자 4자리로 입력해 주세요.';
-        return;
-      }
 
       const nowLabel = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
-      const id = String(Date.now());
-      await saveEntry({ id, name, values: selected, reason, pin, createdAt: nowLabel });
+      await saveEntry({ name, values: selected, reason, createdAt: nowLabel });
 
       valueGrid.querySelectorAll('.value-chip.selected').forEach((btn) => btn.classList.remove('selected'));
       valueHint.textContent = '';
