@@ -913,16 +913,46 @@
       </div>
 
       <div class="carousel" id="momentsCarousel">
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">01 / 10</span><img src="moment1.jpg" alt="순간 1" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">02 / 10</span><img src="moment2.jpg" alt="순간 2" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">03 / 10</span><img src="moment3.jpg" alt="순간 3" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">04 / 10</span><img src="moment4.jpg" alt="순간 4" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">05 / 10</span><img src="moment5.jpg" alt="순간 5" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">06 / 10</span><img src="moment6.jpg" alt="순간 6" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">07 / 10</span><img src="moment7.jpg" alt="순간 7" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">08 / 10</span><img src="moment8.jpg" alt="순간 8" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">09 / 10</span><img src="moment9.jpg" alt="순간 9" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">10 / 10</span><img src="moment10.jpg" alt="순간 10" /></div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">01 / 10</span>
+          <img src="moment1.jpg" alt="순간 1" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">02 / 10</span>
+          <img src="moment2.jpg" alt="순간 2" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">03 / 10</span>
+          <img src="moment3.jpg" alt="순간 3" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">04 / 10</span>
+          <img src="moment4.jpg" alt="순간 4" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">05 / 10</span>
+          <img src="moment5.jpg" alt="순간 5" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">06 / 10</span>
+          <img src="moment6.jpg" alt="순간 6" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">07 / 10</span>
+          <img src="moment7.jpg" alt="순간 7" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">08 / 10</span>
+          <img src="moment8.jpg" alt="순간 8" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">09 / 10</span>
+          <img src="moment9.jpg" alt="순간 9" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">10 / 10</span>
+          <img src="moment10.jpg" alt="순간 10" />
+        </div>
       </div>
       <div class="carousel-dots" id="momentsDots" aria-label="슬라이드 위치 표시"></div>
     </div>
@@ -1021,7 +1051,7 @@
   </div>
 
   <script>
-    const SHARED_API_URL = 'https://script.google.com/macros/s/AKfycbzuQvHIqD3Yj890P6fK_OT2eZ7A9PFUKIfIM46TPyHWlbb9Qbd3NN70PR-Nfo9cvhFQGg/exec'; // 구글 시트 연동용 Apps Script 웹 앱 URL(/exec)을 넣으세요.
+    const SHARED_API_URL = 'https://script.google.com/macros/s/AKfycbxvNUBolFSL6-nrNhNSSlyCko0HYIzU-q6ZzjK15eeIpieLqZnPiGGB1OoR_pYC1cZZrg/exec';
     const STORAGE_KEY = 'chaei_value_entries_v1';
 
     const bgmAudio = document.getElementById('bgmAudio');
@@ -1172,10 +1202,10 @@
     });
 
     function renderEntries(items) {
-      entriesCache = Array.isArray(items) ? items : [];
+      entriesCache = items;
       valueList.innerHTML = '';
 
-      if (!entriesCache.length) {
+      if (!items.length) {
         const empty = document.createElement('div');
         empty.className = 'value-card';
         empty.style.textAlign = 'center';
@@ -1185,7 +1215,7 @@
         return;
       }
 
-      entriesCache.forEach((entry) => {
+      items.forEach((entry) => {
         const card = document.createElement('div');
         card.className = 'value-card';
 
@@ -1193,7 +1223,7 @@
         head.className = 'value-card-head';
         const author = document.createElement('span');
         author.className = 'value-author';
-        author.textContent = entry.name || '';
+        author.textContent = entry.name;
         const time = document.createElement('span');
         time.className = 'value-time';
         time.textContent = entry.createdAt || '';
@@ -1201,10 +1231,7 @@
 
         const tagsWrap = document.createElement('div');
         tagsWrap.className = 'value-tags';
-        const vals = Array.isArray(entry.values)
-          ? entry.values
-          : String(entry.values || '').split(',').map((s) => s.trim()).filter(Boolean);
-        vals.forEach((val) => {
+        (entry.values || []).forEach((val) => {
           const tag = document.createElement('span');
           tag.className = 'value-tag';
           tag.textContent = val;
@@ -1213,7 +1240,7 @@
 
         const body = document.createElement('p');
         body.className = 'value-reason';
-        body.textContent = entry.reason || '';
+        body.textContent = entry.reason;
 
         card.append(head, tagsWrap, body);
         valueList.append(card);
@@ -1238,13 +1265,9 @@
     }
 
     async function loadValues() {
-      const apiUrl = SHARED_API_URL.trim();
-      if (apiUrl) {
-        syncStatus.textContent = '공유 목록 불러오는 중...';
+      if (SHARED_API_URL) {
         try {
-          const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}t=${Date.now()}`, {
-            cache: 'no-store'
-          });
+          const res = await fetch(SHARED_API_URL);
           if (!res.ok) throw new Error('fetch failed');
           const data = await res.json();
           const list = Array.isArray(data) ? data : (data.items || []);
@@ -1260,7 +1283,18 @@
       }
 
       const localItems = readLocalEntries();
-      renderEntries(localItems);
+      if (!localItems.length) {
+        const sample = [{
+          name: '이모·삼촌',
+          values: ['건강', '긍정', '돈'],
+          reason: '건강하고 긍정적으로 자라면서 통장 잔고도 든든하길 바라요!',
+          createdAt: '예시'
+        }];
+        writeLocalEntries(sample);
+        renderEntries(sample);
+      } else {
+        renderEntries(localItems);
+      }
     }
 
     async function saveEntry(entry) {
@@ -1269,19 +1303,15 @@
       writeLocalEntries(next);
       renderEntries(next);
 
-      const apiUrl = SHARED_API_URL.trim();
-      if (apiUrl) {
-        syncStatus.textContent = '공유 저장 중...';
+      if (SHARED_API_URL) {
         try {
-          await fetch(apiUrl, {
+          const res = await fetch(SHARED_API_URL, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(entry)
           });
-          await new Promise((r) => setTimeout(r, 700));
-          await loadValues();
-          syncStatus.textContent = '공유 저장 완료';
+          if (!res.ok) throw new Error('post failed');
+          syncStatus.textContent = `공유 저장 완료 (${next.length}건)`;
         } catch {
           syncStatus.textContent = '내 기기에는 저장됨 · 공유 전송 재시도 필요';
         }
@@ -1291,7 +1321,7 @@
     function copyAllValues() {
       if (!entriesCache.length) return;
       const text = entriesCache
-        .map((e) => `[${e.name}] ${(Array.isArray(e.values) ? e.values : [e.values]).filter(Boolean).join(', ')} - ${e.reason}`)
+        .map((e) => `[${e.name}] ${(e.values || []).join(', ')} - ${e.reason}`)
         .join('\n');
 
       const textarea = document.createElement('textarea');
@@ -1324,7 +1354,32 @@
 
       const nowLabel = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
       await saveEntry({ name, values: selected, reason, createdAt: nowLabel });
+async function saveEntry(entry) {
+  const current = readLocalEntries();
+  const next = [entry, ...current];
+  writeLocalEntries(next);
+  renderEntries(next);
 
+  const apiUrl = SHARED_API_URL.trim();
+  if (!apiUrl) {
+    syncStatus.textContent = '내 기기 저장 모드 (공유 URL 미연결)';
+    return;
+  }
+
+  syncStatus.textContent = '공유 저장 중...';
+  try {
+    await fetch(apiUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(entry)
+    });
+    await new Promise((r) => setTimeout(r, 700));
+    await loadValues();
+  } catch {
+    syncStatus.textContent = '내 기기에는 저장됨 · 공유 전송 재시도 필요';
+  }
+}
       valueGrid.querySelectorAll('.value-chip.selected').forEach((btn) => btn.classList.remove('selected'));
       valueHint.textContent = '';
       valueForm.reset();
