@@ -1021,7 +1021,7 @@
   </div>
 
   <script>
-    const SHARED_API_URL = ''; // 구글 시트 연동용 Apps Script 웹 앱 URL(/exec)을 넣으세요.
+    const SHARED_API_URL = 'https://script.google.com/macros/s/AKfycbzuQvHIqD3Yj890P6fK_OT2eZ7A9PFUKIfIM46TPyHWlbb9Qbd3NN70PR-Nfo9cvhFQGg/exec'; // 구글 시트 연동용 Apps Script 웹 앱 URL(/exec)을 넣으세요.
     const STORAGE_KEY = 'chaei_value_entries_v1';
 
     const bgmAudio = document.getElementById('bgmAudio');
@@ -1269,7 +1269,7 @@
       writeLocalEntries(next);
       renderEntries(next);
 
-      const apiUrl = SHARED_API_URL.trim(https://script.google.com/macros/s/AKfycbzuQvHIqD3Yj890P6fK_OT2eZ7A9PFUKIfIM46TPyHWlbb9Qbd3NN70PR-Nfo9cvhFQGg/exec);
+      const apiUrl = SHARED_API_URL.trim();
       if (apiUrl) {
         syncStatus.textContent = '공유 저장 중...';
         try {
