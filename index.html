@@ -924,16 +924,46 @@
       </div>
 
       <div class="carousel" id="momentsCarousel">
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">01 / 10</span><img src="moment1.jpg" alt="순간 1" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">02 / 10</span><img src="moment2.jpg" alt="순간 2" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">03 / 10</span><img src="moment3.jpg" alt="순간 3" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">04 / 10</span><img src="moment4.jpg" alt="순간 4" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">05 / 10</span><img src="moment5.jpg" alt="순간 5" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">06 / 10</span><img src="moment6.jpg" alt="순간 6" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">07 / 10</span><img src="moment7.jpg" alt="순간 7" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">08 / 10</span><img src="moment8.jpg" alt="순간 8" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">09 / 10</span><img src="moment9.jpg" alt="순간 9" /></div>
-        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)"><span class="slide-num">10 / 10</span><img src="moment10.jpg" alt="순간 10" /></div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">01 / 10</span>
+          <img src="moment1.jpg" alt="순간 1" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">02 / 10</span>
+          <img src="moment2.jpg" alt="순간 2" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">03 / 10</span>
+          <img src="moment3.jpg" alt="순간 3" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">04 / 10</span>
+          <img src="moment4.jpg" alt="순간 4" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">05 / 10</span>
+          <img src="moment5.jpg" alt="순간 5" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">06 / 10</span>
+          <img src="moment6.jpg" alt="순간 6" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">07 / 10</span>
+          <img src="moment7.jpg" alt="순간 7" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">08 / 10</span>
+          <img src="moment8.jpg" alt="순간 8" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">09 / 10</span>
+          <img src="moment9.jpg" alt="순간 9" />
+        </div>
+        <div class="slide-card" onclick="openLightbox(this.querySelector('img').src)">
+          <span class="slide-num">10 / 10</span>
+          <img src="moment10.jpg" alt="순간 10" />
+        </div>
       </div>
       <div class="carousel-dots" id="momentsDots" aria-label="슬라이드 위치 표시"></div>
     </div>
@@ -1009,7 +1039,15 @@
       <div class="value-hint" id="valueHint"></div>
       <input type="text" id="valueName" placeholder="이름" required />
       <textarea id="valueReason" rows="2" placeholder="선택한 이유를 간략하게 적어주세요" required></textarea>
-      <input type="password" id="valuePin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="수정·삭제용 비밀번호 (숫자 4자리)" required />
+      <input
+        type="password"
+        id="valuePin"
+        inputmode="numeric"
+        pattern="[0-9]{4}"
+        maxlength="4"
+        placeholder="수정·삭제용 비밀번호 (숫자 4자리)"
+        required
+      />
       <button class="submit-btn" type="submit">마음 담기</button>
     </form>
 
@@ -1033,7 +1071,7 @@
   </div>
 
   <script>
-    const SHARED_API_URL = ''; // Apps Script 새 배포 웹 앱 URL(/exec)을 여기에 붙여넣으세요.
+    const SHARED_API_URL = ''; // Apps Script 웹 앱 URL(/exec)을 여기에 붙여넣으세요.
     const STORAGE_KEY = 'chaei_value_entries_v1';
 
     const bgmAudio = document.getElementById('bgmAudio');
@@ -1126,35 +1164,51 @@
       goToSlide(currentIndex + delta);
     }
 
+    let touchStartX = 0;
+    let touchStartIndex = 0;
+
+    momentsCarousel.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartIndex = currentIndex;
+    }, { passive: true });
+
+    momentsCarousel.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) < 48) return;
+      if (dx < 0 && touchStartIndex === totalSlides - 1) {
+        goToSlide(0);
+      } else if (dx > 0 && touchStartIndex === 0) {
+        goToSlide(totalSlides - 1);
+      }
+    }, { passive: true });
+
     momentsCarousel.addEventListener('scroll', () => {
       const center = momentsCarousel.scrollLeft + momentsCarousel.clientWidth / 2;
-      let closestIdx = 0;
-      let minDist = Infinity;
+      let bestIdx = 0;
+      let bestDist = Infinity;
       slideCards.forEach((card, idx) => {
         const cardCenter = card.offsetLeft + card.clientWidth / 2;
         const dist = Math.abs(center - cardCenter);
-        if (dist < minDist) {
-          minDist = dist;
-          closestIdx = idx;
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
         }
       });
-      updateSlideUI(closestIdx);
+      updateSlideUI(bestIdx);
     }, { passive: true });
 
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
     function openLightbox(src) {
-      lightboxImg.src = src;
-      lightbox.classList.add('open');
-    }
-    function closeLightbox() {
-      lightbox.classList.remove('open');
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
     }
 
-    // 가치잡이 방명록 CRUD
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
     const valueGrid = document.getElementById('valueGrid');
-    const valueForm = document.getElementById('valueForm');
     const valueHint = document.getElementById('valueHint');
+    const valueForm = document.getElementById('valueForm');
     const valueList = document.getElementById('valueList');
     const syncStatus = document.getElementById('syncStatus');
     let entriesCache = [];
@@ -1163,81 +1217,102 @@
       const chip = e.target.closest('.value-chip');
       if (!chip) return;
       chip.classList.toggle('selected');
-      valueHint.textContent = '';
+      const count = valueGrid.querySelectorAll('.value-chip.selected').length;
+      valueHint.textContent = count > 0 ? `${count}개 선택됨` : '';
     });
 
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function readLocalEntries() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function writeLocalEntries(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function renderEntries(entries) {
-      entriesCache = Array.isArray(entries) ? entries : [];
+    function renderEntries(items) {
+      entriesCache = items;
       valueList.innerHTML = '';
 
-      if (!entriesCache.length) {
-        valueList.innerHTML = '<div class="value-card"><p class="value-reason">아직 등록된 마음이 없어요.</p></div>';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'value-card';
+        empty.style.textAlign = 'center';
+        empty.style.color = 'var(--muted)';
+        empty.textContent = '아직 남겨진 마음이 없어요. 첫 번째 응원을 담아주세요.';
+        valueList.append(empty);
         return;
       }
 
-      entriesCache.forEach((item) => {
+      items.forEach((entry) => {
         const card = document.createElement('div');
         card.className = 'value-card';
 
-        const tags = Array.isArray(item.values) ? item.values : String(item.values || '').split(',').map((s) => s.trim()).filter(Boolean);
-        const tagsHtml = tags.map((tag) => `<span class="value-tag">${escapeHtml(tag)}</span>`).join('');
+        const head = document.createElement('div');
+        head.className = 'value-card-head';
+        const author = document.createElement('span');
+        author.className = 'value-author';
+        author.textContent = entry.name;
+        const time = document.createElement('span');
+        time.className = 'value-time';
+        time.textContent = entry.createdAt || '';
+        head.append(author, time);
 
-        card.innerHTML = `
-          <div class="value-card-head">
-            <span class="value-author">${escapeHtml(item.name || '')}</span>
-            <span class="value-time">${escapeHtml(item.createdAt || '')}</span>
-          </div>
-          <div class="value-tags">${tagsHtml}</div>
-          <p class="value-reason">${escapeHtml(item.reason || '')}</p>
-        `;
+        const tagsWrap = document.createElement('div');
+        tagsWrap.className = 'value-tags';
+        const vals = Array.isArray(entry.values)
+          ? entry.values
+          : String(entry.values || '').split(',').map((s) => s.trim()).filter(Boolean);
+        vals.forEach((val) => {
+          const tag = document.createElement('span');
+          tag.className = 'value-tag';
+          tag.textContent = val;
+          tagsWrap.append(tag);
+        });
+
+        const body = document.createElement('p');
+        body.className = 'value-reason';
+        body.textContent = entry.reason;
 
         const actions = document.createElement('div');
         actions.className = 'value-actions';
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+        actions.style.marginTop = '10px';
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'ctrl-btn';
         editBtn.textContent = '수정';
-        editBtn.addEventListener('click', () => handleEditEntry(item, tags));
+        editBtn.addEventListener('click', () => handleEditEntry(entry, vals));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'ctrl-btn danger';
         delBtn.textContent = '삭제';
-        delBtn.addEventListener('click', () => handleDeleteEntry(item));
+        delBtn.addEventListener('click', () => handleDeleteEntry(entry));
 
         actions.append(editBtn, delBtn);
-        card.appendChild(actions);
-        valueList.appendChild(card);
+        card.append(head, tagsWrap, body, actions);
+        valueList.append(card);
       });
+    }
+
+    function readLocalEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalEntries(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // ignore storage errors
+      }
     }
 
     async function postWishPayload(payload) {
       const apiUrl = SHARED_API_URL.trim();
       if (!apiUrl) {
-        syncStatus.textContent = '내 기기 저장 모드';
+        syncStatus.textContent = '내 기기 저장 모드 (공유 URL 미연결)';
         return;
       }
+
       syncStatus.textContent = '공유 반영 중...';
       await fetch(apiUrl, {
         method: 'POST',
@@ -1250,82 +1325,130 @@
     }
 
     async function loadValues() {
-      const localEntries = readLocalEntries();
-      renderEntries(localEntries);
-
       const apiUrl = SHARED_API_URL.trim();
-      if (!apiUrl) {
-        syncStatus.textContent = '내 기기 저장 모드';
-        return;
+      if (apiUrl) {
+        syncStatus.textContent = '공유 목록 불러오는 중...';
+        try {
+          const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error('fetch failed');
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.items || []);
+          writeLocalEntries(list);
+          renderEntries(list);
+          syncStatus.textContent = `공유 동기화됨 (${list.length}건)`;
+          return;
+        } catch {
+          syncStatus.textContent = '공유 연결 실패 · 내 기기 기록 표시 중';
+        }
+      } else {
+        syncStatus.textContent = '내 기기 저장 모드 (공유 URL 미연결)';
       }
 
-      try {
-        const res = await fetch(apiUrl, { cache: 'no-store' });
-        const data = await res.json();
-        if (Array.isArray(data.items)) {
-          writeLocalEntries(data.items);
-          renderEntries(data.items);
-          syncStatus.textContent = '시트 동기화 완료';
+      const localItems = readLocalEntries();
+      renderEntries(localItems);
+    }
+
+    async function saveEntry(entry) {
+      const current = readLocalEntries();
+      const next = [entry, ...current];
+      writeLocalEntries(next);
+      renderEntries(next);
+
+      if (SHARED_API_URL.trim()) {
+        try {
+          await postWishPayload({ action: 'create', ...entry });
+        } catch {
+          syncStatus.textContent = '내 기기에는 저장됨 · 공유 전송 재시도 필요';
         }
-      } catch {
-        syncStatus.textContent = '내 기기 목록 표시 중';
       }
     }
 
-    async function handleEditEntry(item, tags) {
+    async function handleEditEntry(entry, vals) {
       const pin = (prompt('작성 시 입력한 4자리 비밀번호(또는 관리자 비밀번호)를 입력하세요.') || '').trim();
       if (!pin) return;
 
-      const nextName = (prompt('이름을 수정하세요.', item.name || '') ?? item.name || '').trim();
-      const nextReason = (prompt('남길 말을 수정하세요.', item.reason || '') ?? item.reason || '').trim();
+      const nextName = (prompt('이름을 수정하세요.', entry.name || '') ?? entry.name || '').trim();
+      const nextReason = (prompt('선택한 이유를 수정하세요.', entry.reason || '') ?? entry.reason || '').trim();
       if (!nextName || !nextReason) return;
 
       if (!SHARED_API_URL.trim()) {
         const updated = readLocalEntries().map((row) =>
-          String(row.id) === String(item.id) ? { ...row, name: nextName, reason: nextReason } : row
+          String(row.id) === String(entry.id) ? { ...row, name: nextName, reason: nextReason } : row
         );
         writeLocalEntries(updated);
         renderEntries(updated);
         return;
       }
 
-      await postWishPayload({
-        action: 'update',
-        id: String(item.id),
-        pin,
-        name: nextName,
-        values: tags,
-        reason: nextReason
-      });
+      try {
+        await postWishPayload({
+          action: 'update',
+          id: String(entry.id),
+          pin,
+          name: nextName,
+          values: vals,
+          reason: nextReason
+        });
+      } catch {
+        syncStatus.textContent = '수정 요청 실패 · 다시 시도해 주세요';
+      }
     }
 
-    async function handleDeleteEntry(item) {
+    async function handleDeleteEntry(entry) {
       const pin = (prompt('삭제할 글의 4자리 비밀번호(또는 관리자 비밀번호)를 입력하세요.') || '').trim();
       if (!pin) return;
       if (!confirm('이 가치잡이 글을 삭제할까요?')) return;
 
       if (!SHARED_API_URL.trim()) {
-        const filtered = readLocalEntries().filter((row) => String(row.id) !== String(item.id));
+        const filtered = readLocalEntries().filter((row) => String(row.id) !== String(entry.id));
         writeLocalEntries(filtered);
         renderEntries(filtered);
         return;
       }
 
-      await postWishPayload({
-        action: 'delete',
-        id: String(item.id),
-        pin
-      });
+      try {
+        await postWishPayload({
+          action: 'delete',
+          id: String(entry.id),
+          pin
+        });
+      } catch {
+        syncStatus.textContent = '삭제 요청 실패 · 다시 시도해 주세요';
+      }
+    }
+
+    function copyAllValues() {
+      if (!entriesCache.length) return;
+      const text = entriesCache
+        .map((e) => `[${e.name}] ${(e.values || []).join(', ')} - ${e.reason}`)
+        .join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        syncStatus.textContent = '가치잡이 목록이 복사되었어요';
+      } catch {
+        syncStatus.textContent = '복사를 지원하지 않는 환경이에요';
+      }
+      document.body.removeChild(textarea);
     }
 
     valueForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const selected = Array.from(valueGrid.querySelectorAll('.value-chip.selected')).map((btn) => btn.dataset.value);
+      const selected = Array.from(valueGrid.querySelectorAll('.value-chip.selected'))
+        .map((btn) => btn.dataset.value);
       const name = document.getElementById('valueName').value.trim();
       const reason = document.getElementById('valueReason').value.trim();
       const pin = document.getElementById('valuePin').value.trim();
 
-      if (!selected.length) {
+      if (selected.length === 0) {
         valueHint.textContent = '마음을 하나 이상 선택해 주세요.';
         return;
       }
@@ -1335,36 +1458,14 @@
         return;
       }
 
-      const entry = {
-        id: String(Date.now()),
-        createdAt: new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }),
-        name,
-        values: selected,
-        reason
-      };
+      const nowLabel = new Date().toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' });
+      const id = String(Date.now());
+      await saveEntry({ id, name, values: selected, reason, pin, createdAt: nowLabel });
 
-      const next = [entry, ...readLocalEntries()];
-      writeLocalEntries(next);
-      renderEntries(next);
-
-      await postWishPayload({ action: 'create', ...entry, pin });
-
-      valueForm.reset();
       valueGrid.querySelectorAll('.value-chip.selected').forEach((btn) => btn.classList.remove('selected'));
       valueHint.textContent = '';
+      valueForm.reset();
     });
-
-    async function copyAllValues() {
-      const text = entriesCache
-        .map((item) => `[${item.name || ''}] ${(item.values || []).join(', ')} - ${item.reason || ''}`)
-        .join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        syncStatus.textContent = '목록을 복사했어요.';
-      } catch {
-        syncStatus.textContent = '복사에 실패했어요.';
-      }
-    }
 
     loadValues();
   </script>
